@@ -1,0 +1,126 @@
+import pygame
+import sys
+
+pygame.init()
+pygame.mixer.init()
+
+# --- Sound Setup ---
+# Note: pygame.mixer.Sound works best with .wav files. 
+# If .mp3 doesn't play, try converting to .wav
+hit_sound = None
+win_sound = None
+hit_sound_ready = None
+win_sound_ready = None
+
+# Attempt to load sounds with error handling
+try:
+    hit_sound = pygame.mixer.Sound("hammer-woosh.wav") 
+    hit_sound.set_volume(0.3)
+    hit_sound_ready = True
+    
+except FileNotFoundError:
+    print("hit Sound file not found or unsupported format.")
+    hit_sound_ready = False
+
+try:
+    win_sound = pygame.mixer.Sound("winner-awards.wav")
+    win_sound.set_volume(0.5)
+    win_sound_ready = True
+
+except FileNotFoundError:
+    print("Win sound file not found or unsupported format.")
+    win_sound_ready = False
+
+# --- Setup Screen ---
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mini Code Battle")
+myFont = pygame.font.SysFont("Arial", 32)
+clock = pygame.time.Clock()
+
+# --- Colors ---
+WHITE = (255, 255, 255)
+BLUE = (0, 0, 255)
+RED = (255, 0, 0)
+BLACK = (0, 0, 0)
+GOLD = (255, 215, 0)
+
+# --- Game Objects ---
+player = pygame.Rect(100, 100, 50, 50)
+
+# Enemy settings
+enemy1 = pygame.Rect(400, 300, 50, 50)
+enemy2 = pygame.Rect(500, 200, 50, 50)
+enemy3 = pygame.Rect(400, 200, 50, 50)
+enemy4 = pygame.Rect(200, 300, 50, 50)
+enemy5 = pygame.Rect(500, 300, 50, 50)
+
+# List to hold all enemies
+enemies = [enemy1, enemy2, enemy3, enemy4, enemy5]
+
+# Game State
+score = 0
+game_won = False
+
+# --- Functions ---
+def updateScore(s):
+    # Render the text
+    score_text = myFont.render(f"Score: {s}", True, BLACK)
+    # Draw it on the screen
+    screen.blit(score_text, (10, 10))
+
+# --- Main Game Loop ---
+while True:
+    # 1. Event Handling
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+        
+        # Optional: Press Space to exit after winning
+        if game_won and event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE:
+                pygame.quit()
+                sys.exit()
+
+    # 2. Game Logic (Movement & Collision)
+    if not game_won:
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_LEFT]: player.x -= 5
+        if keys[pygame.K_RIGHT]: player.x += 5
+        if keys[pygame.K_UP]: player.y -= 5
+        if keys[pygame.K_DOWN]: player.y += 5 # Fixed: was missing logic or typo in original
+
+        # Collision Detection
+        # IMPORTANT: Use enemies[:] to iterate over a COPY of the list
+        for enemy in enemies[:]: 
+            if player.colliderect(enemy):
+                print("Enemy Hit!")
+                score += 1
+                enemies.remove(enemy)  # Now safe to remove
+                if hit_sound_ready:
+                    hit_sound.play()
+        
+        # Check Win Condition
+        if len(enemies) == 0:
+            game_won = True
+            if win_sound_ready:
+                win_sound.play()
+
+    # 3. Drawing (Order Matters!)
+    screen.fill(WHITE)              # Step A: Clear screen first
+    
+    pygame.draw.rect(screen, BLUE, player) # Step B: Draw Player
+    
+    for enemy in enemies:           # Step C: Draw remaining Enemies
+        pygame.draw.rect(screen, RED, enemy)
+    
+    updateScore(score)              # Step D: Draw Score (so it's on top)
+
+    if game_won:                    # Step E: Draw Win Message if won
+        win_text = myFont.render(f"You Win!\nscore = {score} \nPress Space to Exit", True, GOLD)
+        text_rect = win_text.get_rect(center=(400, 300))
+        screen.blit(win_text, text_rect)
+
+    # 4. Update Display
+    pygame.display.flip()
+    clock.tick(60)
