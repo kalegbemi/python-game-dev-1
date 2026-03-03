@@ -1,8 +1,18 @@
 import pygame
 import sys
+import os
+
 
 pygame.init()
 pygame.mixer.init()
+
+# --- Setup Screen ---
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mini Code Battle")
+myFont = pygame.font.SysFont("Arial", 32)
+clock = pygame.time.Clock()
+
+# print("Current working directory:", os.getcwd())
 
 # --- Sound Setup ---
 # Note: pygame.mixer.Sound works best with .wav files. 
@@ -11,6 +21,36 @@ hit_sound = None
 win_sound = None
 hit_sound_ready = None
 win_sound_ready = None
+
+# --- Colors ---
+WHITE = (255, 255, 255)
+BLUE = (0, 0, 255)
+RED = (255, 0, 0)
+BLACK = (0, 0, 0)
+GOLD = (255, 215, 0)
+
+# Function to load images with error handling
+def load_image(name, color_fallback):
+    """Loads an image, or returns a colored square if file is missing."""
+    try:
+        # Look in the 'images' folder
+        base_path = os.path.dirname(__file__)
+        print(f"Looking for image in: {base_path}")
+        image_path = os.path.join(base_path, "sprite", name)
+        print(f"Attempting to load image from: {image_path}")
+        img = pygame.image.load(image_path).convert_alpha()
+        # Scale it to 50x50 to match our old squares
+        img = pygame.transform.scale(img, (100, 100))
+        return img
+    except Exception as e:
+        # If file not found, make a colored square instead
+        print(f"Error loading image '{name}': {e}. Using fallback color.")
+        surface = pygame.Surface((50, 50))
+        surface.fill(color_fallback)
+        return surface
+
+
+player_img = load_image("playerA.png", BLUE)
 
 # Attempt to load sounds with error handling
 try:
@@ -31,21 +71,10 @@ except FileNotFoundError:
     print("Win sound file not found or unsupported format.")
     win_sound_ready = False
 
-# --- Setup Screen ---
-screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Mini Code Battle")
-myFont = pygame.font.SysFont("Arial", 32)
-clock = pygame.time.Clock()
 
-# --- Colors ---
-WHITE = (255, 255, 255)
-BLUE = (0, 0, 255)
-RED = (255, 0, 0)
-BLACK = (0, 0, 0)
-GOLD = (255, 215, 0)
 
 # --- Game Objects ---
-player = pygame.Rect(100, 100, 50, 50)
+player = pygame.Rect(100, 100, 80,80)
 
 # Enemy settings
 enemy1 = pygame.Rect(400, 300, 50, 50)
@@ -109,7 +138,10 @@ while True:
     # 3. Drawing (Order Matters!)
     screen.fill(WHITE)              # Step A: Clear screen first
     
-    pygame.draw.rect(screen, BLUE, player) # Step B: Draw Player
+    #pygame.draw.rect(screen, BLUE, player) # Step B: Draw Player
+    
+    # Draw player image instead of rectangle
+    screen.blit(player_img, player) 
     
     for enemy in enemies:           # Step C: Draw remaining Enemies
         pygame.draw.rect(screen, RED, enemy)
