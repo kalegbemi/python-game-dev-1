@@ -30,7 +30,7 @@ BLACK = (0, 0, 0)
 GOLD = (255, 215, 0)
 
 # Function to load images with error handling
-def load_image(name, color_fallback):
+def load_image(name, color_fallback, x, y):
     """Loads an image, or returns a colored square if file is missing."""
     try:
         # Look in the 'images' folder
@@ -40,17 +40,19 @@ def load_image(name, color_fallback):
         print(f"Attempting to load image from: {image_path}")
         img = pygame.image.load(image_path).convert_alpha()
         # Scale it to 50x50 to match our old squares
-        img = pygame.transform.scale(img, (100, 100))
+        img.set_colorkey((255,255,255))
+        img = pygame.transform.scale(img, (x, y))
         return img
     except Exception as e:
         # If file not found, make a colored square instead
         print(f"Error loading image '{name}': {e}. Using fallback color.")
-        surface = pygame.Surface((50, 50))
+        surface = pygame.Surface((50,50), pygame.SRCALPHA)
         surface.fill(color_fallback)
         return surface
 
 
-player_img = load_image("playerA.png", BLUE)
+player_img = load_image("playerA.png", BLUE, 50, 50)
+background_img = load_image("background1.png", WHITE, 800, 600)
 
 # Attempt to load sounds with error handling
 try:
@@ -136,7 +138,10 @@ while True:
                 win_sound.play()
 
     # 3. Drawing (Order Matters!)
-    screen.fill(WHITE)              # Step A: Clear screen first
+    if background_img:
+        screen.blit(background_img, (0, 0))
+    else:
+        screen.fill(WHITE)            
     
     #pygame.draw.rect(screen, BLUE, player) # Step B: Draw Player
     
