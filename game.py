@@ -21,6 +21,7 @@ hit_sound = None
 win_sound = None
 hit_sound_ready = None
 win_sound_ready = None
+enemy_index = 0
 
 # --- Colors ---
 WHITE = (255, 255, 255)
@@ -52,6 +53,15 @@ def load_image(name, color_fallback, x, y):
 
 
 player_img = load_image("playerA.png", BLUE, 50, 50)
+enemy_img = load_image("munchkin.png", RED, 50, 50)
+enemy_img1 = load_image("munchkin.png", RED, 50, 50)
+enemy_img2 = load_image("munchkin.png", RED, 50, 50)
+enemy_img3 = load_image("skeleton.png", RED, 50, 50)
+enemy_img4 = load_image("skeleton.png", RED, 50, 50)
+
+# list to hold all enemy images (for future use if we want to randomize)
+enemy_images = [enemy_img, enemy_img1, enemy_img2, enemy_img3, enemy_img4]
+
 background_img = load_image("background1.png", WHITE, 800, 600)
 
 # Attempt to load sounds with error handling
@@ -148,8 +158,8 @@ while True:
     # Draw player image instead of rectangle
     screen.blit(player_img, player) 
     
-    for enemy in enemies:           # Step C: Draw remaining Enemies
-        pygame.draw.rect(screen, RED, enemy)
+    for enemy, image in zip(enemies, enemy_images):
+        screen.blit(image, enemy)  # Step C: Draw Enemies with images
     
     updateScore(score)              # Step D: Draw Score (so it's on top)
 
