@@ -76,7 +76,7 @@ except FileNotFoundError:
 
 try:
     win_sound = pygame.mixer.Sound("winner-awards.wav")
-    win_sound.set_volume(0.5)
+    win_sound.set_volume(0.3)
     win_sound_ready = True
 
 except FileNotFoundError:
