@@ -45,7 +45,7 @@ def load_image(name, fallback_color, w, h):
         return surface
 
 # --- Load images ---
-player_img = load_image("playerA.png", BLUE, 70, 70)
+player_img = load_image("playerA-removebg.png", BLUE, 70, 70)
 enemy_img = load_image("munchkin.png", RED, 50, 50)
 background_img = load_image("background1.png", WHITE, WIDTH, HEIGHT)
 

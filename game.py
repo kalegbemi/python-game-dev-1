@@ -41,7 +41,7 @@ def load_image(name, color_fallback, x, y):
         print(f"Attempting to load image from: {image_path}")
         img = pygame.image.load(image_path).convert_alpha()
         # Scale it to 50x50 to match our old squares
-        img.set_colorkey((255,255,255))
+        # img.set_colorkey((255,255,255))
         img = pygame.transform.scale(img, (x, y))
         return img
     except Exception as e:
@@ -52,7 +52,7 @@ def load_image(name, color_fallback, x, y):
         return surface
 
 
-player_img = load_image("playerA.png", BLUE, 50, 50)
+player_img = load_image("playerA-removebg.png", BLUE, 50, 50)
 enemy_img = load_image("munchkin.png", RED, 50, 50)
 enemy_img1 = load_image("munchkin.png", RED, 50, 50)
 enemy_img2 = load_image("munchkin.png", RED, 50, 50)
