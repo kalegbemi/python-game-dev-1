@@ -65,24 +65,32 @@ enemy_images = [enemy_img, enemy_img1, enemy_img2, enemy_img3, enemy_img4]
 background_img = load_image("background1.png", WHITE, 800, 600)
 
 # Attempt to load sounds with error handling
+
+# Get the directory where this script is located
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Create full paths to sound files
+hit_sound_path = os.path.join(BASE_DIR, "hammer-woosh.wav")
+win_sound_path = os.path.join(BASE_DIR, "winner-awards.wav")
+
+# Load sounds with full paths
 try:
-    hit_sound = pygame.mixer.Sound("hammer-woosh.wav") 
+    hit_sound = pygame.mixer.Sound(hit_sound_path) 
     hit_sound.set_volume(0.3)
     hit_sound_ready = True
     
-except FileNotFoundError:
-    print("hit Sound file not found or unsupported format.")
+except Exception as e:
+    print(f"Hit sound error: {e}")
     hit_sound_ready = False
 
 try:
-    win_sound = pygame.mixer.Sound("winner-awards.wav")
+    win_sound = pygame.mixer.Sound(win_sound_path)
     win_sound.set_volume(0.3)
     win_sound_ready = True
 
 except FileNotFoundError:
     print("Win sound file not found or unsupported format.")
     win_sound_ready = False
-
 
 
 # --- Game Objects ---
