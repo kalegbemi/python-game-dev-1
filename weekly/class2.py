@@ -1,0 +1,46 @@
+import pygame
+import sys
+
+pygame.init()
+
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mini Code Battle")
+clock = pygame.time.Clock()
+
+WHITE = (255, 255, 255)
+BLUE = (0, 0, 255)
+
+# --- Player ---
+player = pygame.Rect(100, 100, 80, 80)
+
+while True:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT]:
+        player.x -= 5
+    if keys[pygame.K_RIGHT]:
+        player.x += 5
+    if keys[pygame.K_UP]:
+        player.y -= 5
+    if keys[pygame.K_DOWN]:
+        player.y += 5
+
+    # Keep player on screen
+    if player.x < 0:
+        player.x = 0
+    if player.x > 720:
+        player.x = 720
+    if player.y < 0:
+        player.y = 0
+    if player.y > 520:
+        player.y = 520
+
+    screen.fill(WHITE)
+    pygame.draw.rect(screen, BLUE, player)
+
+    pygame.display.flip()
+    clock.tick(60)
